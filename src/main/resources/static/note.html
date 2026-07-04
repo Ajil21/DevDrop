@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevDrop — Note Detail</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="index.html" class="logo">DevDrop</a>
+      <nav id="main-nav"></nav>
+    </div>
+  </header>
+
+  <main class="container" style="max-width:640px">
+    <div id="content"><p style="color:var(--muted)">Loading...</p></div>
+  </main>
+
+  <script src="api.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const noteId = params.get('id');
+    if (!noteId) window.location.href = 'index.html';
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text || '';
+      return div.innerHTML;
+    }
+
+    async function loadNote() {
+      try {
+        const note = await api.getNote(noteId);
+        const loggedIn = isLoggedIn();
+
+        document.getElementById('content').innerHTML = `
+          <div class="card">
+            <h1>${escapeHtml(note.title)}</h1>
+            <div class="note-meta">
+              <span class="badge">${note.type}</span>
+              <span>${escapeHtml(note.subjectName)}</span>
+              <span>${note.likeCount} likes</span>
+              <span>${note.downloadCount} downloads</span>
+              ${note.fileSizeKb ? '<span>' + note.fileSizeKb + ' KB</span>' : ''}
+            </div>
+            ${note.description ? '<p style="margin-top:1rem">' + escapeHtml(note.description) + '</p>' : ''}
+            <div class="actions" style="margin-top:1.5rem">
+              <button id="download-btn" class="btn">Download PDF</button>
+              ${loggedIn ? `<button id="like-btn" class="secondary">${note.likedByCurrentUser ? 'Unlike' : 'Like'}</button>` : '<span style="color:var(--muted);font-size:0.85rem"><a href="login.html">Login</a> to like</span>'}
+            </div>
+          </div>
+          <p style="margin-top:1rem"><a href="index.html">&larr; Back to browse</a></p>
+        `;
+
+        document.getElementById('download-btn').addEventListener('click', async () => {
+          const response = await api.downloadNote(noteId);
+          const blob = await response.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = note.title.replace(/[^a-zA-Z0-9-_]/g, '_') + '.pdf';
+          a.click();
+          URL.revokeObjectURL(url);
+          loadNote();
+        });
+
+        const likeBtn = document.getElementById('like-btn');
+        if (likeBtn) {
+          likeBtn.addEventListener('click', async () => {
+            try {
+              if (note.likedByCurrentUser) {
+                await api.unlikeNote(noteId);
+              } else {
+                await api.likeNote(noteId);
+              }
+              loadNote();
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+        }
+      } catch (err) {
+        document.getElementById('content').innerHTML =
+          '<div class="alert alert-error">' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    loadNote();
+  </script>
+</body>
+</html>
