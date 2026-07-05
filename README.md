@@ -1,41 +1,60 @@
 # DevDrop
 
-Anonymous college notes and file-sharing platform.
+DevDrop is a full-stack web application that allows students to upload, browse, and download academic notes. It provides secure authentication, subject-wise organization, and role-based access for users and administrators.
 
-## Stack
+## Features
 
-- **Frontend:** Plain HTML, CSS, vanilla JavaScript
-- **Backend:** Java 17, Spring Boot 3, Spring Security 6, JWT
-- **Database:** MySQL 8 via Spring JDBC (`JdbcTemplate`)
+- Secure user authentication using JWT
+- Upload and download notes
+- Browse notes by subject
+- Like notes
+- Download tracking
+- Admin dashboard for content moderation
 
-## Local development
+## Tech Stack
+
+**Frontend**
+- HTML
+- CSS
+- JavaScript
+
+**Backend**
+- Java 17
+- Spring Boot
+- Spring Security
+- JWT
+- JdbcTemplate
+
+**Database**
+- MySQL
+
+**Build Tool**
+- Maven
+
+## Getting Started
 
 ### Prerequisites
 
 - Java 17+
-- Maven 3.9+
-- MySQL 8
+- Maven
+- MySQL
 
-### Database
+### Clone the repository
 
-Create a database (or let Spring create it via `createDatabaseIfNotExist=true`):
+```bash
+git clone <repository-url>
+cd DevDrop
+```
+
+### Create the database
 
 ```sql
 CREATE DATABASE devdrop;
 ```
 
-### Environment variables
+### Configure
 
-| Variable | Description | Default (local) |
-|---|---|---|
-| `DB_URL` | JDBC URL | `jdbc:mysql://localhost:3306/devdrop?...` |
-| `DB_USERNAME` | DB user | `root` |
-| `DB_PASSWORD` | DB password | empty |
-| `JWT_SECRET` | HMAC secret (min 32 chars) | dev default in properties |
-| `CORS_ALLOWED_ORIGIN` | Frontend origin | `http://localhost:8080` |
-| `FILE_STORAGE_TYPE` | `local` or `cloud` | `local` |
-| `FILE_STORAGE_PATH` | Local upload directory | `./uploads` |
-| `PORT` | Server port | `8080` |
+Update your database credentials and JWT secret in `application.properties`.
 
 ### Run
 
@@ -43,56 +62,32 @@ CREATE DATABASE devdrop;
 mvn spring-boot:run
 ```
 
-Open [http://localhost:8080/index.html](http://localhost:8080/index.html).
+Visit:
 
-### Create an admin user
-
-Register normally, then promote in MySQL:
-
-```sql
-UPDATE users SET role = 'ADMIN' WHERE username = 'yourusername';
+```
+http://localhost:8080
 ```
 
-## Docker
+## Project Structure
 
-```bash
-docker build -t devdrop .
-docker run -p 8080:8080 \
-  -e DB_URL=jdbc:mysql://host.docker.internal:3306/devdrop?useSSL=false \
-  -e DB_USERNAME=root \
-  -e DB_PASSWORD=secret \
-  -e JWT_SECRET=your-production-secret-at-least-32-characters \
-  devdrop
+```
+src
+├── controller
+├── service
+├── dao
+├── model
+├── dto
+├── security
+└── config
 ```
 
-## API
+## Future Improvements
 
-| Method | Path | Auth |
-|---|---|---|
-| POST | `/api/auth/register` | Public |
-| POST | `/api/auth/login` | Public |
-| GET | `/api/auth/me` | JWT |
-| GET | `/api/subjects` | Public |
-| POST | `/api/subjects` | Admin |
-| GET | `/api/notes` | Public |
-| GET | `/api/notes/{id}` | Public |
-| POST | `/api/notes` | JWT |
-| GET | `/api/notes/{id}/download` | Public |
-| POST/DELETE | `/api/notes/{id}/like` | JWT |
-| GET | `/api/admin/stats` | Admin |
-| DELETE | `/api/admin/notes/{id}` | Admin |
-| GET | `/api/admin/users` | Admin |
-| PUT | `/api/admin/users/{id}/ban` | Admin |
+- Search notes
+- File preview
+- Pagination
+- Email verification
+- Bookmark notes
 
-Public note responses never include uploader identity.
-
-## File storage
-
-`FileStorageService` is swappable via `file.storage.type`:
-
-- `local` — `LocalFileStorageService` (default)
-- `cloud` — `CloudFileStorageService` stub (implement for S3/GCS/etc.)
-
-## Health check
-
-`GET /actuator/health`
+---
+Built using Spring Boot and MySQL as a backend learning project.
