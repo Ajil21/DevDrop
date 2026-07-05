@@ -91,3 +91,7 @@ src
 
 ---
 Built using Spring Boot and MySQL as a backend learning project.
+
+## Team Project
+
+This project was developed collaboratively. This repository reflects the latest version of the project along with my contributions.
